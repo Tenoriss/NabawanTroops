@@ -1,0 +1,22 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  <div class="page-head"><h2>Rapor Siswa</h2><p class="muted description">{{ period|default:'Belum ada periode' }} · Pilih tahun ajaran dan semester melalui menu kalender di atas.</p></div>
+  <section class="card list-card">
+    {% if user.is_admin %}{% include 'components/filters.html' %}{% endif %}
+    {% if page %}
+      <div class="table-wrap"><table class="data-table responsive">
+        <thead><tr><th>Nama Siswa</th><th>NIS</th><th>Kelas</th><th>Wali Kelas</th><th class="right">Rapor</th></tr></thead>
+        <tbody>{% for row in page %}
+          <tr>
+            <td class="primary-cell">{% include 'components/person.html' with name=row.student.name %}</td><td data-label="NIS">{{ row.student.nis }}</td>
+            <td data-label="Kelas">{{ row.classroom.name }}</td><td data-label="Wali Kelas">{{ row.classroom.homeroom|default:'—' }}</td>
+            <td data-label="Rapor" class="right"><a class="btn compact" href="{% url 'report' period.pk row.pk %}">{% icon 'eye' 16 %} Lihat rapor</a></td>
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% include 'components/pagination.html' %}
+    {% else %}{% include 'components/empty.html' with symbol='file-text' heading='Rapor belum tersedia' detail='Periksa periode atau penempatan siswa di kelas.' %}{% endif %}
+  </section>
+</div>
+{% endblock %}

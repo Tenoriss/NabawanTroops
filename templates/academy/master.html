@@ -1,0 +1,72 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  {% if section == 'tahun-ajaran' %}
+  <nav class="tabs" aria-label="Pilih data akademik">
+    <a href="{% url 'master' 'tahun-ajaran' %}" {% if module == 'tahun-ajaran' %}aria-current="page"{% endif %}>Tahun Ajaran</a>
+    <a href="{% url 'master' 'semester' %}" {% if module == 'semester' %}aria-current="page"{% endif %}>Semester</a>
+  </nav>
+  {% endif %}
+  <div class="section-head page-head">
+    <div><h2>Daftar {{ config.label }} <span class="counter">{{ page.paginator.count }}</span></h2>
+      {% if module == 'siswa' or module == 'kelas' %}<p class="muted description">{% if year %}Tahun ajaran {{ year }}{% else %}Belum ada tahun ajaran{% endif %}</p>{% endif %}
+    </div>
+    <a class="btn primary" href="{% url 'master-new' module %}{{ year_query }}">{% icon 'plus' 18 %} Tambah {{ config.label }}</a>
+  </div>
+  {% if not year and module == 'kelas' or not year and module == 'semester' %}<div class="alert">{% icon 'info' 18 %}<a class="link" href="{% url 'master-new' 'tahun-ajaran' %}">Buat tahun ajaran terlebih dahulu {% icon 'arrow-right' 16 %}</a></div>{% endif %}
+  <section class="card list-card" aria-label="Daftar {{ config.label }}">
+    {% include 'components/filters.html' %}
+    {% if page %}
+      <div class="table-wrap">
+      <table class="data-table responsive">
+        <thead><tr>{% for name in config.columns %}<th scope="col">{{ name }}</th>{% endfor %}<th class="right" scope="col">Aksi</th></tr></thead>
+        <tbody>
+        {% for obj in page %}
+          <tr>
+            {% if module == 'siswa' %}
+              <td class="primary-cell">{% include 'components/person.html' with name=obj.name %}</td>
+              <td data-label="NIS">{{ obj.nis }}</td><td data-label="Jenis Kelamin">{{ obj.get_gender_display|default:'—' }}</td>
+              <td data-label="Kelas">{{ obj.memberships.0.classroom.name|default:'—' }}</td>
+              <td data-label="Status">{% include 'components/status.html' with active=obj.active %}</td>
+            {% elif module == 'guru' %}
+              <td class="primary-cell">{% include 'components/person.html' with name=obj.name %}</td>
+              <td data-label="NIP / ID">{{ obj.code|default:'—' }}</td><td data-label="Jenis Kelamin">{{ obj.get_gender_display|default:'—' }}</td>
+              <td data-label="Kontak">{{ obj.phone|default:'—' }}</td>
+              <td data-label="Status">{% include 'components/status.html' with active=obj.active %}</td>
+            {% elif module == 'kelas' %}
+              <td class="primary-cell"><b>{{ obj.name }}</b></td><td data-label="Tingkat">{{ obj.level|default:'—' }}</td>
+              <td data-label="Tahun Ajaran">{{ obj.year }}</td><td data-label="Wali Kelas">{{ obj.homeroom|default:'—' }}</td>
+              <td data-label="Siswa"><a class="link" href="{% url 'master' 'siswa' %}?tahun={{ obj.year_id }}&kelas={{ obj.pk }}">{{ obj.student_count }} siswa</a></td>
+            {% elif module == 'mata-pelajaran' %}
+              <td class="primary-cell"><b>{{ obj.name }}</b></td><td data-label="Kode">{{ obj.code }}</td>
+              <td data-label="Keterangan">{{ obj.description|default:'—' }}</td>
+            {% elif module == 'tahun-ajaran' %}
+              <td class="primary-cell"><b>{{ obj.name }}</b></td><td data-label="Jumlah Semester">{{ obj.semester_count }}</td>
+              <td data-label="Jumlah Kelas">{{ obj.room_count }}</td>
+            {% elif module == 'semester' %}
+              <td class="primary-cell"><b>{{ obj.name }}</b></td><td data-label="Tahun Ajaran">{{ obj.year }}</td>
+              <td data-label="Mulai">{{ obj.start|date:'j M Y' }}</td><td data-label="Selesai">{{ obj.end|date:'j M Y' }}</td>
+              <td data-label="Status">{% include 'components/status.html' with active=obj.active %}</td>
+            {% elif module == 'pengguna' %}
+              <td class="primary-cell">{% include 'components/person.html' with name=obj.display_name %}</td>
+              <td data-label="Username">{{ obj.username }}</td><td data-label="Email">{{ obj.email|default:'—' }}</td>
+              <td data-label="Peran">{{ obj.get_role_display }}</td><td data-label="Status">{% include 'components/status.html' with active=obj.is_active %}</td>
+            {% endif %}
+            <td class="row-actions right" data-label="Aksi">
+              <div class="inline"><a class="icon-button" href="{% url 'master-edit' module obj.pk %}{{ year_query }}" aria-label="Ubah {{ obj }}" title="Ubah">{% icon 'pencil' 16 %}</a>
+              {% if module != 'pengguna' or not obj.demo_access and obj != user and not obj.is_superuser %}
+                <button type="button" class="icon-button remove" aria-label="Hapus {{ obj }}" title="Hapus" data-dialog="confirm-delete" data-action="{% url 'master-delete' module obj.pk %}{{ year_query }}" data-name="{{ obj }}">{% icon 'trash-2' 17 %}</button>
+              {% endif %}</div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% include 'components/pagination.html' %}
+    {% elif request.GET %}{% include 'components/empty.html' with symbol='search' heading='Data tidak ditemukan' detail='Coba kata kunci lain atau atur ulang filter.' action=request.path action_text='Reset filter' %}
+    {% else %}{% include 'components/empty.html' with symbol=config.symbol detail='Gunakan tombol tambah untuk membuat data pertama.' %}{% endif %}
+  </section>
+</div>
+{% include 'components/delete_dialog.html' with label=config.label %}
+{% endblock %}

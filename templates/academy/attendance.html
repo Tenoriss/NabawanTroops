@@ -1,0 +1,31 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  <div class="section-head page-head">
+    <div><h2>Riwayat Presensi</h2><p class="description muted">{{ period|default:'Belum ada periode' }} · {{ page.paginator.count }} catatan</p></div>
+    {% if not user.is_student and period %}<a class="btn primary" href="{% url 'choose-session' %}">{% icon 'clipboard-pen-line' 17 %} Isi Presensi</a>{% endif %}
+  </div>
+  <div class="attendance-counts" aria-label="Rekap hasil filter">
+    {% for code, label, amount in totals %}<div class="card status-{{ code }}"><span class="pill">{{ label }}</span><b>{{ amount|floatformat:'0g' }}</b></div>{% endfor %}
+  </div>
+  <section class="card list-card">
+    {% include 'components/filters.html' %}
+    {% if page %}
+      <div class="table-wrap"><table class="data-table responsive"><thead><tr>
+        <th>Tanggal</th>{% if not user.is_student %}<th>Siswa</th><th>Kelas</th>{% endif %}<th>Mata Pelajaran</th><th>Status</th>{% if not user.is_student %}<th class="right">Aksi</th>{% endif %}
+      </tr></thead><tbody>
+        {% for item in page %}
+        <tr>
+          <td class="primary-cell"><div><b>{{ item.date|date:'j M Y' }}</b><small>{{ item.schedule.start|time:'H:i' }} – {{ item.schedule.end|time:'H:i' }}</small></div></td>
+          {% if not user.is_student %}<td data-label="Siswa"><div><b>{{ item.enrollment.student.name }}</b><small>{{ item.enrollment.student.nis }}</small></div></td><td data-label="Kelas">{{ item.schedule.course.classroom.name }}</td>{% endif %}
+          <td data-label="Mata Pelajaran"><div>{{ item.schedule.course.subject.name }}<small>{{ item.schedule.course.teacher.name }}</small></div></td>
+          <td data-label="Status"><span class="pill status-{{ item.status }}">{{ item.get_status_display }}</span></td>
+          {% if not user.is_student %}<td class="right" data-label="Aksi"><a class="link" href="{% url 'take-attendance' item.schedule_id %}?tanggal={{ item.date|date:'Y-m-d' }}">{% icon 'pencil' 14 %} Koreksi</a></td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody></table></div>
+      {% include 'components/pagination.html' %}
+    {% else %}{% include 'components/empty.html' with symbol='clipboard-list' heading='Tidak ada catatan presensi' detail='Periksa periode dan filter, atau tunggu hingga presensi dicatat.' %}{% endif %}
+  </section>
+</div>
+{% endblock %}

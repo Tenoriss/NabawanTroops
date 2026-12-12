@@ -1,0 +1,88 @@
+{% extends 'base.html' %}{% load static %}
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {% block page_styles %}{% endblock %}
+{% endblock %}
+{% block body_class %}portal{% endblock %}
+{% block body %}
+<a class="skip" href="#content">Lewati ke konten</a>
+<div class="drawer-backdrop" data-dismiss-menu></div>
+<aside id="sidebar" aria-label="Menu utama">
+  <div class="side-head">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-icon">{% icon 'graduation-cap' 29 %}</span><span>SIAKAD<small>CLC SMPT Nabawan</small></span></a>
+    <button class="icon-button close-menu" type="button" data-dismiss-menu aria-label="Tutup menu">{% icon 'x' %}</button>
+  </div>
+  <nav aria-label="Navigasi">
+  {% for heading, entries in menu %}
+    <div class="nav-group">
+      {% if heading %}<div class="nav-label">{{ heading }}</div>{% endif %}
+      {% for key, symbol, name, url in entries %}
+        <a href="{{ url }}" {% if section == key %}aria-current="page"{% endif %}>{% icon symbol 19 %} {{ name }}</a>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  </nav>
+  <div class="side-foot">
+    {% if demo %}<button type="button" class="demo-label" data-dialog="demo-info">{% icon 'info' 16 %}Mode demo</button>{% endif %}
+    <button type="button" class="logout-button" data-dialog="sign-out">{% icon 'log-out' 18 %}Keluar</button>
+  </div>
+</aside>
+<div class="workspace">
+  <header class="topbar">
+    <div class="top-title">
+      <button class="icon-button" type="button" id="menu-toggle" aria-label="Buka atau tutup menu" aria-controls="sidebar" aria-expanded="true">{% icon 'panel-left' 20 %}{% icon 'menu' 23 %}</button>
+      <h1>{{ title }}</h1>
+    </div>
+    <div class="top-actions">
+      {% if period %}
+        <details class="popover term-menu" name="top-menu">
+          <summary aria-label="Pilih tahun ajaran dan semester">{% icon 'calendar-days' 17 %}<span>{{ period.year }} <span class="dot">·</span> {{ period.name }}</span>{% icon 'chevron-down' 15 %}</summary>
+          <div class="popup"><h3>Periode akademik</h3>
+            <form method="post" action="{% url 'switch-period' %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ period_return|default:request.path }}">
+              {% for option in periods %}<button type="submit" name="period" value="{{ option.pk }}" {% if option.pk == period.pk %}class="chosen"{% endif %}>
+                <span>{{ option }}{% if option.active %}<small>Semester aktif</small>{% endif %}</span>
+                {% if option.pk == period.pk %}{% icon 'check' 16 %}{% endif %}</button>{% endfor %}
+            </form>
+          </div>
+        </details>
+      {% endif %}
+      <details class="popover notices" name="top-menu">
+        <summary class="icon-button" aria-label="Informasi akademik">{% icon 'bell' 21 %}{% if info %}<span class="signal"></span>{% endif %}</summary>
+        <div class="popup"><h3>Informasi akademik</h3>
+          {% for text, at in info %}<div class="notice">{{ text }}<small>{{ at|date:'d M Y · H:i' }}</small></div>{% empty %}<div class="notice muted">Belum ada aktivitas akademik.</div>{% endfor %}
+        </div>
+      </details>
+      <div class="divider"></div>
+      <details class="popover account-menu" name="top-menu">
+        <summary aria-label="Menu akun {{ user.display_name }}">
+          <span class="avatar">{{ user.display_name|initials }}</span>
+          <span class="account-name">{{ user.display_name }}<small>{{ user.get_role_display }}</small></span>{% icon 'chevron-down' 16 %}
+        </summary>
+        <div class="popup">
+          <h3>{{ user.display_name }}<small>{{ user.get_role_display }}</small></h3>
+          <a href="{% url 'profile' %}">{% icon 'user-round' 17 %}Profil Saya</a>
+          <button type="button" class="logout-button" data-dialog="sign-out">{% icon 'log-out' 17 %}Keluar</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main id="content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<dialog id="sign-out" aria-labelledby="logout-title">
+  <div class="dialog-head"><h2 id="logout-title">Keluar dari SIAKAD?</h2><button class="icon-button" data-close aria-label="Tutup">{% icon 'x' %}</button></div>
+  <p>Pastikan semua perubahan sudah disimpan sebelum mengakhiri sesi ini.</p>
+  <form method="post" action="{% url 'logout' %}" class="actions" data-loading>{% csrf_token %}<button type="button" class="btn" data-close>Batal</button><button type="submit" class="btn primary">Ya, keluar</button></form>
+</dialog>
+{% if demo %}
+<dialog id="demo-info" aria-labelledby="demo-title">
+  <div class="dialog-head"><h2 id="demo-title">Mode demo</h2><button class="icon-button" data-close aria-label="Tutup">{% icon 'x' %}</button></div>
+  <p>Semua data awal bersifat fiktif, termasuk kebijakan penilaian dan kalender. Perubahan tersimpan di basis data demo bersama. Jangan masukkan data pribadi atau kata sandi sungguhan.</p>
+  <p>Untuk mencoba peran lain, keluar lalu pilih akses cepat di halaman masuk.</p>
+  <div class="actions"><button type="button" class="btn primary" data-close>Mengerti</button></div>
+</dialog>
+{% endif %}
+{% endblock %}

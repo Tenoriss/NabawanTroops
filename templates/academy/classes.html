@@ -1,0 +1,16 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  <div class="page-head"><h2>Kelas yang Diampu</h2><p class="muted description">{{ period|default:'Belum ada periode' }}</p></div>
+  <div class="class-list">
+    {% for room in classes %}
+      <section class="card padded stack">
+        <div class="profile-heading"><div class="icon-tile blue">{% icon 'school' 22 %}</div><div><h2>{{ room.name }}</h2><p class="muted description">{{ room.student_count }} siswa</p></div></div>
+        <div><span class="muted small">Wali kelas</span><p>{{ room.homeroom|default:'—' }}</p></div>
+        <div><span class="muted small">Mata pelajaran Anda</span>{% for course in room.subjects_taught %}<p>{{ course.subject.name }}</p>{% empty %}<p>—</p>{% endfor %}</div>
+        {% if room.subjects_taught %}<a href="{% url 'schedule' %}?kelas={{ room.pk }}" class="link">Lihat jadwal {% icon 'arrow-right' 15 %}</a>{% endif %}
+      </section>
+    {% empty %}<div class="card full">{% include 'components/empty.html' with symbol='school' heading='Belum ada kelas' detail='Belum ada penugasan mengajar atau wali kelas.' %}</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

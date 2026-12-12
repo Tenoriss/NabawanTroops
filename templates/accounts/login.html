@@ -1,0 +1,73 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Masuk{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/login.css' %}">{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block body %}
+<main class="login-shell">
+  <header class="login-scene">
+    <img class="scene" src="{% static 'img/valley.webp' %}" alt="" fetchpriority="high">
+    <div class="login-brand"><span class="brand-icon">{% icon 'graduation-cap' 32 %}</span>SIAKAD</div>
+    <div class="scene-copy">
+      <h1>Sistem Informasi<br>Akademik</h1>
+      <div class="school-name">CLC SMPT Nabawan</div>
+    </div>
+    <div class="location">{% icon 'map-pin' 16 %} Sabah, Malaysia</div>
+  </header>
+  <section class="login-side" aria-labelledby="signin-title">
+    <button class="help-button" data-dialog="help" type="button">{% icon 'circle-help' 18 %} <span>Bantuan</span></button>
+    {% if preview %}
+      <script defer src="{% static 'js/panel.js' %}" data-start="{% url 'start-panel' %}" data-login="{% url 'login' %}"></script>
+    {% endif %}
+    <div class="login-content" id="login-form-panel">
+      <h2 id="signin-title">Selamat datang!</h2>
+      {% if preview %}
+        <p class="login-intro">Pilih peran demo untuk masuk tanpa kata sandi.</p>
+        {% include 'accounts/demo_roles.html' %}
+        <div class="demo-heading"><span>atau masuk dengan akun</span></div>
+      {% else %}
+        <p class="login-intro">Silakan masuk ke akun Anda untuk melanjutkan.</p>
+      {% endif %}
+      <form method="post" action="{% url 'login' %}" data-loading>
+        {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+        {% if form.non_field_errors %}<div class="alert error" role="alert">{% icon 'circle-alert' 18 %}{{ form.non_field_errors }}</div>{% endif %}
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">Username atau Email</label>
+          <div class="input-icon">{% icon 'user-round' 19 %}{{ form.username }}</div>
+          {{ form.username.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">Kata Sandi</label>
+          <div class="input-icon">{% icon 'lock-keyhole' 19 %}{{ form.password }}
+            <button type="button" aria-label="Tampilkan kata sandi" class="toggle-password icon-button" aria-pressed="false" data-password>
+              {% icon 'eye' 20 %}{% icon 'eye-off' 20 %}
+            </button>
+          </div>
+          {{ form.password.errors }}
+        </div>
+        <div class="login-options">
+          <label class="check">{{ form.remember }}Ingat saya</label>
+          <button type="button" class="link" data-dialog="forgot">Lupa kata sandi?</button>
+        </div>
+        <button class="btn primary sign-in" type="submit">Masuk {% icon 'arrow-right' 20 %}</button>
+      </form>
+      {% if demo and not preview %}
+        <div class="demo-heading"><span>Akses cepat demo</span></div>
+        {% include 'accounts/demo_roles.html' %}
+      {% endif %}
+    </div>
+    <footer>© {{ today.year }} CLC SMPT Nabawan</footer>
+  </section>
+</main>
+<dialog id="help" aria-labelledby="help-title">
+  <div class="dialog-head"><h2 id="help-title">Bantuan masuk</h2><button class="icon-button" data-close aria-label="Tutup">{% icon 'x' %}</button></div>
+  <p>Gunakan username atau email dan kata sandi yang diberikan oleh administrator CLC SMPT Nabawan. Pastikan penulisan huruf besar dan kecil pada kata sandi sudah sesuai.</p>
+  <p>Untuk akses orang tua atau wali, hubungi administrator sekolah agar akun dapat ditautkan ke siswa yang benar. Jangan gunakan “Ingat saya” pada perangkat bersama.</p>
+  {% if demo %}<div class="alert">{% icon 'info' %}Mode demo memakai data fiktif. Pilih Admin, Guru, atau Siswa untuk mencoba sistem tanpa memasukkan data pribadi.</div>{% endif %}
+  <div class="actions"><button type="button" class="btn primary" data-close>Mengerti</button></div>
+</dialog>
+<dialog id="forgot" aria-labelledby="forgot-title">
+  <div class="dialog-head"><h2 id="forgot-title">Lupa kata sandi?</h2><button class="icon-button" data-close aria-label="Tutup">{% icon 'x' %}</button></div>
+  <p>Hubungi administrator sekolah untuk memverifikasi identitas dan meminta pengaturan ulang kata sandi. Setelah masuk, buat kata sandi baru melalui menu Profil Saya.</p>
+  <div class="actions"><button type="button" class="btn primary" data-close>Mengerti</button></div>
+</dialog>
+{% endblock %}

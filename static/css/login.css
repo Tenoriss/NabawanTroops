@@ -1,0 +1,109 @@
+.login-page { background: white }
+.login-shell { display: grid; grid-template-columns: 50% 1fr; min-height: 100vh; min-height: 100svh; padding: 20px }
+.login-scene { position:relative; isolation:isolate; overflow:hidden; border-radius:24px; color:white; padding:clamp(34px,6vh,74px) clamp(36px,4.7vw,100px); background: #1351b1 }
+.scene { position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:fill }
+.login-brand { display:flex; align-items:center; gap:13px; letter-spacing:-.035em; font-weight:780; font-size:27px }
+.login-brand .brand-icon { width:46px; height:46px; border-radius:14px; background:white; color: #1855c0 }
+.scene-copy { margin-top:clamp(32px,7vh,96px) }
+.scene-copy h1 { font-size: clamp(40px,min(4.25vw,6.5vh),80px); font-weight: 710; letter-spacing:-.045em; line-height:1.1 }
+.school-name { margin-top:clamp(12px,2vh,24px); font-size:clamp(18px,1.6vw,26px); font-weight:520; letter-spacing:-.02em; color:#e9f4ff }
+.location { position:absolute; bottom:4.3%; left:clamp(36px,4.7vw,100px); display:flex; align-items:center; gap:7px; font-size:14px; font-weight:530; color:#fff; text-shadow:0 1px 4px #16365d80 }
+.login-side { display:flex; flex-direction:column; align-items:center; gap:30px; justify-content:space-between; padding:16px 24px 13px }
+.help-button { display:inline-flex; gap:7px; align-items:center; align-self:flex-end; padding:7px 10px; color:#56657d; font-weight:520; font-size:14px; border-radius:9px }
+.help-button:hover { color:var(--blue); background:#f1f6ff }
+.login-content { width:min(420px, 86%); margin: auto 0; padding-bottom:12px }
+.login-content h2 { font-size:clamp(31px,2.45vw,40px); letter-spacing:-.045em; font-weight:715; color:#11213c }
+.login-intro { margin-top:8px; margin-bottom:32px; color:#65758d; font-size:15px; letter-spacing:-.01em }
+.login-content .field { gap:9px }
+.login-content .field + .field { margin-top:21px }
+.login-content .field > label { font-size:14px; color:#1a2a43; font-weight:580 }
+.login-content .field input { border-radius:10px; height:52px; padding-left:47px; border-color:#d5deea; font-size:14px }
+.login-content .input-icon > .icon { left:16px }
+.login-content .toggle-password { right:7px }
+.login-options { margin:16px 0 24px; display:flex; align-items:center; justify-content:space-between; gap:8px }
+.login-options .link, .login-options .check { font-size:13.5px }
+.login-options .link { color: var(--blue); min-height:30px }
+.login-options input { appearance:none; border:1.4px solid #bdc8d9; border-radius:5px; display:grid; place-content:center }
+.login-options input:checked { background:var(--blue); border-color:var(--blue) }
+.login-options input:checked::before { content:''; height:8px; width:4px; border:solid #fff; border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg) }
+.btn.sign-in { height:52px; width:100%; font-size:15px; border-radius:10px; box-shadow:0 4px 10px #1d4ed822; gap:10px }
+.sign-in .icon { transition: transform .15s }
+.sign-in:hover .icon { transform:translateX(3px) }
+.login-content .alert { margin-bottom:18px }
+.demo-heading { margin:30px 0 20px; display:flex; align-items:center; gap:16px; font-size:13px; color:var(--muted); font-weight:480 }
+.demo-heading::before, .demo-heading::after { content:''; height:1px; background:var(--line); flex:1 }
+.demo-roles { display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.demo-button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; background:#fff; border:1px solid var(--control); border-radius:11px; padding:13px 8px; font-weight:565; color:#32435b; font-size:13.5px; box-shadow:var(--shadow); transition: background .15s, border-color .15s }
+.demo-button .icon { color:var(--accent); stroke-width:1.85 }
+.demo-button:hover { border-color:var(--accent); background:color-mix(in srgb, var(--tint),white 62%) }
+.login-side footer { color:var(--muted); font-size:13px }
+@media (min-aspect-ratio: 19/10) and (min-width:901px) {
+  .login-shell { grid-template-columns:min(54%,100vh) 1fr }
+}
+@media (min-width:901px) and (max-aspect-ratio: 13/10) {
+  .scene { object-fit:cover; object-position:57% center }
+  .location { font-size:12px }
+}
+@media (max-height:800px) and (min-width:901px) {
+  .login-shell { padding:16px }
+  .login-scene { padding-top:5.2vh }
+  .login-brand .brand-icon { width:41px; height:41px; border-radius:12px }
+  .scene-copy { margin-top:6vh }
+  .login-side { padding-top:8px; padding-bottom:6px; gap:22px }
+  .login-intro { margin-bottom:25px }
+  .login-content { padding-bottom:4px }
+  .login-content .field input, .btn.sign-in { height:48px }
+  .login-content .field + .field { margin-top:17px }
+  .login-options { margin:13px 0 20px }
+  .demo-heading { margin:25px 0 16px }
+  .demo-button { padding-block:11px }
+}
+@media (max-width:1050px) and (min-width:901px) { .login-content { width:96% } .login-side { padding-inline:30px 14px } }
+@media (max-width:900px) {
+  .login-shell { display:flex; flex-direction:column; align-items:stretch; padding:16px; gap:16px }
+  .login-scene { padding:28px 7%; display:flex; flex-direction:column; justify-content:center; gap:12px; min-height:clamp(155px,26vh,260px); border-radius:20px }
+  .scene { object-fit:cover; object-position: 55% 78% }
+  .login-scene::before { position:absolute; content:''; inset:0; z-index:0; background:linear-gradient(90deg,#1149aafa 0%,#1556bdda 32%,#1958c34a 68%,transparent 100%) }
+  .scene-copy, .login-brand { z-index:1; margin:0 }
+  .scene-copy h1, .location { display:none }
+  .school-name { margin:0; font-size:20px; color:white }
+  .login-side { position:relative; flex:1; padding:12px 16px; gap:36px }
+  .help-button { position:absolute; top:14px; right:16px }
+  .login-content { width: min(460px,100%); padding:10px 0 0 }
+  .login-content h2 { font-size:29px }
+}
+@media (max-width:620px) {
+  .login-shell { gap:8px; padding:12px }
+  .login-scene { padding:18px 6%; min-height:clamp(124px,21vh,190px); gap:9px; border-radius:17px }
+  .scene { object-position:57% 87% }
+  .login-scene::before { background:linear-gradient(90deg,#0d419aea,#114eb8bf 37%,#114eb822 78%) }
+  .login-brand { font-size:21px; gap:9px }
+  .login-brand .brand-icon { width:35px; height:35px; border-radius:10px }
+  .brand-icon .icon { width:25px }
+  .school-name { font-size:14px }
+  .login-content h2 { font-size:27px; padding-right:32px }
+  .login-side { gap:28px; padding:16px 11px 9px }
+  .help-button { right:3px; top:25px; padding:8px }
+  .help-button .icon { width:20px; height:20px }
+  .help-button span { position:absolute; clip-path:inset(50%) }
+  .login-intro { font-size:13px; margin:5px 0 25px }
+  .login-content .field { gap:7px }
+  .login-content .field + .field { margin-top:17px }
+  .login-content .field input { height:48px; font-size:16px; padding-left:43px }
+  .login-content .field input::placeholder { font-size:14px }
+  .login-options { margin:12px 0 18px }
+  .login-options .link, .login-options .check { font-size:13px }
+  .btn.sign-in { height:48px }
+  .demo-heading { margin:22px 0 16px }
+  .demo-button { padding:10px 7px; gap:6px; font-size:13px }
+  .demo-roles { gap:10px }
+  .login-side footer { font-size:12px }
+}
+@media (min-width:901px) {
+  .login-scene::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,transparent 22%,#0951b327 37%,transparent 54%),linear-gradient(0deg,#00164270,transparent 15%) }
+  .scene-copy { margin-top:clamp(26px,5.6vh,84px) }
+}
+@media (max-width:620px) {
+  .help-button span { width:1px; height:1px; overflow:hidden }
+  .help-button { top:clamp(22px,4.8vh,37px) }
+}

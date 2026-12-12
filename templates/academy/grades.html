@@ -1,0 +1,43 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  {% if not user.is_student %}
+    <nav class="tabs" aria-label="Tampilan nilai">
+      <a href="{% url 'grades' %}" {% if not history %}aria-current="page"{% endif %}>Input Nilai</a>
+      <a href="{% url 'grade-history' %}" {% if history %}aria-current="page"{% endif %}>Riwayat Nilai</a>
+    </nav>
+  {% endif %}
+  <div class="section-head page-head">
+    <div><h2>{% if user.is_student %}Hasil Belajar{% elif history %}Riwayat Nilai{% else %}Nilai per Kelas{% endif %}</h2><p class="muted description">{{ period|default:'Belum ada periode' }}</p></div>
+    {% if user.is_student %}<a class="btn primary" href="/rapor/">{% icon 'file-text' 17 %} Lihat Rapor</a>{% elif user.is_admin %}<a class="btn" href="{% url 'policy' %}">{% icon 'settings-2' 17 %} Pengaturan Nilai</a>{% endif %}
+  </div>
+  {% include 'components/policy_summary.html' %}
+  <section class="card list-card">
+    {% include 'components/filters.html' %}
+    {% if page %}
+      <div class="table-wrap"><table class="data-table responsive">
+        {% if history %}
+          <thead><tr>{% if not user.is_student %}<th>Siswa</th>{% endif %}<th>Mata Pelajaran</th><th>Tugas</th><th>UTS</th><th>UAS</th><th>Akhir</th><th>Predikat</th>{% if not user.is_student %}<th class="right">Aksi</th>{% endif %}</tr></thead>
+          <tbody>{% for item in page %}
+            <tr>
+              {% if not user.is_student %}<td class="primary-cell"><div><b>{{ item.enrollment.student.name }}</b><small>{{ item.course.classroom.name }} · {{ item.enrollment.student.nis }}</small></div></td>{% endif %}
+              <td {% if user.is_student %}class="primary-cell"{% else %}data-label="Mata Pelajaran"{% endif %}><div><b>{{ item.course.subject.name }}</b><small>{{ item.course.teacher.name }}</small><small>{{ item.updated_at|date:'d M Y · H:i' }}</small></div></td>
+              <td data-label="Tugas">{{ item.task|score }}</td><td data-label="UTS">{{ item.midterm|score }}</td><td data-label="UAS">{{ item.exam|score }}</td>
+              <td data-label="Akhir"><b>{{ item.result.0|score }}</b></td><td data-label="Predikat"><span class="day-tag">{{ item.result.1|default:'—' }}</span></td>
+              {% if not user.is_student %}<td class="right" data-label="Aksi"><a class="link" href="{% url 'grade-entry' item.course_id %}#siswa-{{ item.enrollment_id }}">Ubah {% icon 'pencil' 15 %}</a></td>{% endif %}
+            </tr>
+          {% endfor %}</tbody>
+        {% else %}
+          <thead><tr><th>Mata Pelajaran</th><th>Kelas</th><th>Guru</th><th>Nilai Terisi</th><th class="right">Aksi</th></tr></thead>
+          <tbody>{% for item in page %}
+            <tr><td class="primary-cell"><b>{{ item.subject.name }}</b></td><td data-label="Kelas">{{ item.classroom.name }}</td>
+              <td data-label="Guru">{{ item.teacher.name }}</td><td data-label="Nilai Terisi">{{ item.graded }} / {{ item.enrolled }} siswa</td>
+              <td class="right" data-label="Aksi"><a class="btn compact" href="{% url 'grade-entry' item.pk %}">{% icon 'notebook-pen' 15 %} Input nilai</a></td></tr>
+          {% endfor %}</tbody>
+        {% endif %}
+      </table></div>
+      {% include 'components/pagination.html' %}
+    {% else %}{% include 'components/empty.html' with symbol='notebook-pen' heading='Belum ada data' detail='Periksa semester, filter, atau penugasan mata pelajaran pada jadwal.' %}{% endif %}
+  </section>
+</div>
+{% endblock %}

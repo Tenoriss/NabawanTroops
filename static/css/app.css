@@ -1,0 +1,108 @@
+.portal { --sidebar:247px; --topbar:76px; --gutter:30px; background:var(--bg) }
+.skip { position:fixed; left:12px; top:-100px; z-index:50; padding:12px; background:#fff; border-radius:8px }
+.skip:focus { top:8px }
+#sidebar { position:fixed; inset:0 auto 0 0; z-index:22; background:#fff; width:var(--sidebar); display:flex; flex-direction:column; border-right:1px solid var(--line); overflow-y:auto; scrollbar-width:thin; scrollbar-color:#d3dce9 transparent }
+.side-head { padding:24px 24px 19px; display:flex; align-items:center; justify-content:space-between; gap:10px }
+.brand { display:flex; align-items:center; gap:12px; font-size:21px; font-weight:760; letter-spacing:-.04em; line-height:1.2; color:#132d52; white-space:nowrap }
+.brand small { display:block; margin-top:4px; color:var(--muted); font-size:11.5px; font-weight:510; letter-spacing:-.01em }
+.close-menu, .drawer-backdrop { display:none }
+#sidebar nav { padding: 8px 15px 20px; flex:1 }
+.nav-label { font-size:10.5px; font-weight:660; text-transform:uppercase; letter-spacing:.095em; margin:24px 15px 10px; color:var(--muted) }
+.nav-group { display:grid; gap:3px }
+.nav-group a, .side-foot button { display:flex; align-items:center; padding:11px 15px; gap:13px; font-size:13.5px; font-weight:510; border-radius:9px; color:#506078; min-height:43px; transition:background .15s,color .15s }
+.nav-group a .icon { color:#687b96 }
+.nav-group a:hover,.side-foot button:hover { background:#f3f7fc; color:#20395b }
+.nav-group a[aria-current=page] { color:#1e5dda; background:#eaf2ff; font-weight:650 }
+.nav-group a[aria-current=page] .icon { color:var(--blue); stroke-width:2.05 }
+.side-foot { border-top:1px solid #edf1f6; display:flex; flex-direction:column; gap:4px; margin:0 15px; padding:13px 0 18px }
+.side-foot .demo-label { font-size:12px; color:var(--muted); min-height:32px; padding-block:7px }
+.side-foot .logout-button, .popup .logout-button { color:#cb3a42 }
+.side-foot .logout-button:hover, .popup .logout-button:hover { color:var(--red); background:#fff1f2 }
+.workspace { margin-left:var(--sidebar) }
+.collapsed .workspace { margin-left:0 }
+.collapsed #sidebar { display:none }
+.topbar { height:var(--topbar); display:flex; align-items:center; justify-content:space-between; gap:15px; padding:0 var(--gutter); background:white; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:15 }
+.top-title, .top-actions, .account-menu summary, .term-menu summary { display:flex; align-items:center; min-width:0 }
+.top-title { gap:13px; margin-left:-9px }
+.top-title h1 { font-size:21px; font-weight:680; letter-spacing:-.036em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#menu-toggle .icon:last-child { display:none }
+.top-actions { gap:20px; flex-shrink:0 }
+.divider { height:34px; width:1px; background:var(--line) }
+.popover { position:relative }
+.popover summary { border-radius:9px; color:var(--muted) }
+.popover summary:hover { color:var(--blue) }
+.popover[open] summary .icon:last-child:not(:only-child) { transform:rotate(180deg) }
+.term-menu summary { gap:10px; min-height:38px; border:1px solid var(--line); padding:8px 12px; font-weight:540; font-size:12.5px; color:#43536b; box-shadow:var(--shadow) }
+.term-menu summary > span { max-width:210px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.dot { padding:0 3px }
+.term-menu summary .icon:first-child { color:var(--blue) }
+.notices summary { position:relative; color:#51627c }
+.signal { position:absolute; width:10px; height:10px; border:2px solid white; background:var(--blue); border-radius:50%; top:6px; right:7px }
+.account-menu summary { gap:10px }
+.account-name { font-size:13px; color:#1b2c43; font-weight:650; line-height:1.35; max-width:145px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.account-name small, .popup small { display:block; font-size:11.5px; color:var(--muted); font-weight:460; margin-top:3px }
+.account-menu summary .icon { margin-left:6px }
+.avatar { width:39px; height:39px; border-radius:50%; background:var(--blue-light); color:#2153b6; font-size:14px; font-weight:660; display:inline-grid; place-items:center; flex:none }
+.avatar.large { width:58px; height:58px; font-size:21px }
+.popup { position:absolute; top:calc(100% + 14px); right:0; background:white; padding:7px; width:246px; border-radius:14px; box-shadow:0 12px 40px #0c29581a; border:1px solid var(--line); max-height:min(405px,70vh); overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere }
+.popup h3 { font-size:14px; border-bottom:1px solid var(--line); padding:10px 10px 13px; margin-bottom:5px }
+.popup button,.popup a, .notice { display:flex; align-items:center; gap:12px; text-align:left; width:100%; font-size:13px; border-radius:7px; padding:11px 10px; color:#31425d; font-weight:510 }
+.popup button:hover,.popup a:hover { background:var(--bg) }
+.popup button.chosen { color:var(--blue); background:#eff6ff; justify-content:space-between }
+.notices .popup { width:292px }
+.notice { display:block }
+#content { max-width:1540px; margin:0 auto; padding:26px var(--gutter) 40px; outline:none }
+@media (min-width:1600px) { .portal { --sidebar:263px; --gutter:38px } }
+@media (min-width:981px) and (max-height:870px) {
+  .side-head { padding-block:19px 14px }
+  #sidebar nav { padding-bottom:10px }
+  .nav-label { margin-block:17px 6px }
+  .nav-group { gap:1px }
+  .nav-group a { padding-block:9px; min-height:39px }
+  .side-foot { flex-direction:row; justify-content:space-between; padding-block:9px; gap:0 }
+  .side-foot button { padding-inline:9px; gap:6px }
+}
+@media (min-width:981px) and (max-height:740px) {
+  .side-head { padding-block:13px 9px }
+  .nav-label { margin-block:12px 4px }
+  .nav-group a { min-height:36px; padding-block:7px }
+  .side-foot { padding-block:5px }
+}
+@media (max-width:1240px) { .portal { --sidebar:225px; --gutter:22px; --gap:16px } .top-actions { gap:14px } .side-head { padding-inline:19px } }
+@media (max-width:980px) {
+  .portal { --sidebar:265px; --topbar:68px; --gutter:22px }
+  .workspace { margin:0 }
+  #sidebar { display:none }
+  .drawer-open { overflow:hidden }
+  .drawer-open #sidebar { display:flex }
+  .drawer-open .drawer-backdrop { display:block; position:fixed; inset:0; background:#11244373; backdrop-filter:blur(2px); z-index:21 }
+  .side-head { padding:20px 15px 15px 21px }
+  .close-menu { display:flex }
+  .nav-group a { min-height:45px }
+  #menu-toggle .icon:first-child { display:none }
+  #menu-toggle .icon:last-child { display:block }
+  .top-title { gap:8px }
+  .top-title h1 { font-size:20px }
+  #content { padding-top:20px }
+}
+@media (max-width:780px) {
+  .account-name, .account-menu summary .icon, .divider { display:none }
+  .top-actions { gap:10px }
+}
+@media (max-width:620px) {
+  .portal { --topbar:62px; --gutter:15px; --gap:14px }
+  .topbar { gap:8px }
+  .top-title { gap:4px; margin-left:-6px }
+  .top-title h1 { font-size:17px }
+  .top-actions { gap:3px }
+  .top-actions .avatar { width:34px; height:34px; font-size:12px }
+  .term-menu summary { padding:0; border:0; justify-content:center; box-shadow:none; width:37px }
+  .term-menu summary .icon:first-child { width:19px; height:19px; color:#51627c }
+  .term-menu summary > span, .term-menu summary .icon:last-child { display:none }
+  .notices { margin-right:5px }
+  .popover .popup { position:fixed; top:calc(var(--topbar) + 2px); right:12px; max-width:calc(100vw - 24px) }
+  #content { padding-top:16px; padding-bottom:32px }
+}
+.portal .toasts { top:calc(var(--topbar) + 10px); z-index:12 }
+.portal .toast { pointer-events:none }
+.portal .toast button { pointer-events:auto }

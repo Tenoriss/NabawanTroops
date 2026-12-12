@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="error-page">
+  <div class="brand-icon">{% icon 'graduation-cap' 29 %}</div>
+  <p>SIAKAD · {{ status }}</p>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  {% if preview_login %}
+    <a class="btn primary" href="{% url 'login' %}" data-reload>Muat ulang halaman masuk</a>
+  {% else %}
+    <a class="btn primary" href="{% url 'dashboard' %}">{% icon 'arrow-left' 16 %} Kembali ke beranda</a>
+  {% endif %}
+</main>
+{% endblock %}

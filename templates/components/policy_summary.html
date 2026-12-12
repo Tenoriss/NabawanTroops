@@ -1,0 +1,5 @@
+{% if period.policy %}
+  <div class="alert">{% icon 'info' 18 %}<span>Bobot tugas {{ period.policy.task }}%, UTS {{ period.policy.midterm }}%, UAS {{ period.policy.exam }}%. Predikat A ≥ {{ period.policy.a }}, B ≥ {{ period.policy.b }}, C ≥ {{ period.policy.c }}, D &lt; {{ period.policy.c }}.</span></div>
+{% elif period %}
+  <div class="alert warn">{% icon 'circle-alert' 18 %}<span>Bobot dan predikat belum diatur. Nilai akhir belum dapat dihitung. {% if user.is_admin %}<a class="link" href="{% url 'policy' %}">Atur sekarang {% icon 'arrow-right' 15 %}</a>{% endif %}</span></div>
+{% endif %}

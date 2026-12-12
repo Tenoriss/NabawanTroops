@@ -1,0 +1,24 @@
+{% load static %}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ title|default:'SIAKAD' }}{% endblock %} · SIAKAD CLC SMPT Nabawan</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/mark.svg' %}">
+  <link rel="preload" href="{% static 'fonts/inter.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  {% block styles %}{% endblock %}
+  <script defer src="{% static 'js/app.js' %}"></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% if messages %}<div class="toasts" aria-live="polite">
+    {% for message in messages %}<div class="toast {{ message.tags }}" role="status">
+      {% if message.tags == 'error' %}{% icon 'circle-alert' %}{% else %}{% icon 'circle-check' %}{% endif %}
+      <span>{{ message }}</span><button type="button" aria-label="Tutup pesan" class="icon-button" data-dismiss>{% icon 'x' 17 %}</button>
+    </div>{% endfor %}
+  </div>{% endif %}
+  {% block body %}{% endblock %}
+</body>
+</html>

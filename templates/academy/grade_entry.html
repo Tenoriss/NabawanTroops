@@ -1,0 +1,30 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  <div><a class="link back" href="{% url 'grades' %}">{% icon 'arrow-left' 16 %} Nilai per kelas</a></div>
+  <div class="page-head"><h2>{{ course }}</h2><div class="description muted">{{ course.teacher.name }} · {{ period }}</div></div>
+  {% include 'components/policy_summary.html' %}
+  {% if entry_error %}<div class="alert error" role="alert">{% icon 'circle-alert' 18 %}<span>{{ entry_error }} <a class="link" href="{{ request.path }}">Muat ulang</a></span></div>{% endif %}
+  {% if forms %}
+  <form method="post" class="stack" data-loading data-scores {% if period.policy %}data-weights="{{ period.policy.task }},{{ period.policy.midterm }},{{ period.policy.exam }}" data-thresholds="{{ period.policy.a }},{{ period.policy.b }},{{ period.policy.c }}"{% endif %}>
+    {% csrf_token %}<input type="hidden" name="version" value="{{ version }}">
+    <section class="card">
+      <div class="register-head"><h2>Input Nilai Siswa</h2><p class="muted description">Isi angka 0–100. Nilai dapat disimpan bertahap.</p></div>
+      <div class="score-row score-head" aria-hidden="true"><span>Siswa</span><span>Tugas</span><span>UTS</span><span>UAS</span><span>Akhir</span><span>Predikat</span></div>
+      {% for form in forms %}
+        <div class="score-row" data-score-row id="siswa-{{ form.member.pk }}">
+          {% include 'components/person.html' with name=form.member.student.name note=form.member.student.nis %}
+          {% for field in form %}
+            <div class="field"><label class="mobile-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+          {% endfor %}
+          <div class="score-result"><span class="mobile-label">Akhir</span><b data-final>{{ form.grade.result.0|score }}</b></div>
+          <div class="score-result"><span class="mobile-label">Predikat</span><b data-mark>{{ form.grade.result.1|default:'—' }}</b></div>
+          {{ form.non_field_errors }}
+        </div>
+      {% endfor %}
+    </section>
+    <div class="card save-bar"><span class="muted">{{ forms|length }} siswa</span><button type="submit" class="btn primary">{% icon 'save' 17 %} Simpan Nilai</button></div>
+  </form>
+  {% else %}<div class="card">{% include 'components/empty.html' with symbol='users-round' heading='Belum ada siswa' detail='Belum ada siswa aktif di kelas ini.' %}</div>{% endif %}
+</div>
+{% endblock %}
