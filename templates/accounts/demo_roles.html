@@ -1,0 +1,6 @@
+<form method="post" action="{% url 'login-demo' %}" class="demo-roles" data-loading>
+  {% csrf_token %}
+  <button type="submit" name="role" value="admin" class="demo-button blue">{% icon 'shield-user' 23 %}Admin</button>
+  <button type="submit" name="role" value="teacher" class="demo-button teal">{% icon 'presentation' 23 %}Guru</button>
+  <button type="submit" name="role" value="student" class="demo-button violet">{% icon 'graduation-cap' 24 %}Siswa</button>
+</form>

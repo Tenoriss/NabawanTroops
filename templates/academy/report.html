@@ -1,0 +1,33 @@
+{% extends 'app.html' %}{% load static %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/report.css' %}">{% endblock %}
+{% block content %}
+<div class="stack report-preview">
+  <div class="section-head report-actions">
+    {% if user.is_admin %}<a class="link back" href="{% url 'reports' %}">{% icon 'arrow-left' 16 %} Daftar siswa</a>{% else %}<span class="muted">{{ period }}</span>{% endif %}
+    <div class="actions">
+      <button type="button" class="btn" data-print>{% icon 'printer' 17 %} Cetak</button>
+      <a class="btn primary" href="{% url 'report-pdf' period.pk member.pk %}">{% icon 'download' 17 %} Unduh PDF</a>
+    </div>
+  </div>
+  <article class="card report-paper">
+    <header><h2>CLC SMPT NABAWAN</h2><p>Sabah, Malaysia</p><h3>Rapor Akademik</h3>{% if demo %}<small>Demo · Data fiktif</small>{% endif %}</header>
+    <dl class="report-details">
+      <div><dt>Nama siswa</dt><dd>{{ member.student.name }}</dd></div>
+      <div><dt>Tahun ajaran</dt><dd>{{ member.year }}</dd></div>
+      <div><dt>NIS</dt><dd>{{ member.student.nis }}</dd></div>
+      <div><dt>Semester</dt><dd>{{ period.name }}</dd></div>
+      <div><dt>Kelas</dt><dd>{{ member.classroom.name }}</dd></div>
+    </dl>
+    {% if rows %}
+    <table class="report-table">
+      <thead><tr><th>No.</th><th>Mata Pelajaran</th><th>Tugas</th><th>UTS</th><th>UAS</th><th>Akhir</th><th>Predikat</th></tr></thead>
+      <tbody>{% for subject,g,value,mark in rows %}
+        <tr><td>{{ forloop.counter }}</td><td>{{ subject.name }}</td><td data-label="Tugas">{{ g.task|score }}</td><td data-label="UTS">{{ g.midterm|score }}</td><td data-label="UAS">{{ g.exam|score }}</td><td data-label="Akhir"><b>{{ value|score }}</b></td><td data-label="Predikat"><b>{{ mark|default:'—' }}</b></td></tr>
+      {% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">Belum ada mata pelajaran pada semester ini.</p>{% endif %}
+    <div class="recap"><b>Presensi per sesi</b>{% for code,label,count in totals %}<span>{{ label }}: {{ count }}</span>{% endfor %}</div>
+    <p class="muted small">{{ legend }}</p>
+  </article>
+</div>
+{% endblock %}

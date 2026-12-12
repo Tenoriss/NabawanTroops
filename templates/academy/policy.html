@@ -1,0 +1,16 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="editor stack">
+  {% if period %}
+    <form class="card padded stack" method="post" data-loading>
+      {% csrf_token %}
+      <div class="profile-heading"><span class="icon-tile blue">{% icon 'settings-2' 23 %}</span><div><h2>Bobot dan Predikat</h2><p class="description muted">{{ period }}</p></div></div>
+      <div class="alert">{% icon 'info' 18 %}Gunakan kebijakan sekolah untuk semester ini. Ketiga bobot harus berjumlah 100%. Nilai akhir dihitung saat semua komponen sudah tersedia.</div>
+      <div class="form-grid policy-grid">{% include 'components/fields.html' %}</div>
+      <p class="muted">Rentang nilai 0–100. Ambang A harus lebih tinggi dari B dan B lebih tinggi dari C. Nilai di bawah ambang C mendapat predikat D.</p>
+      {% if editing %}<label class="check"> <input type="checkbox" name="approved" required>Saya memahami perubahan ini menghitung ulang nilai akhir dan predikat pada semua rapor semester {{ period }}.</label>{% endif %}
+      <div class="form-footer actions"><a class="btn" href="{% url 'grades' %}">Kembali</a><button class="btn primary" type="submit">{% icon 'save' 16 %} Simpan aturan</button></div>
+    </form>
+  {% else %}<div class="card">{% include 'components/empty.html' with heading='Belum ada semester' symbol='calendar-days' action='/data/semester/' action_text='Kelola semester' %}</div>{% endif %}
+</div>
+{% endblock %}

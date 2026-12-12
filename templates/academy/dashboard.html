@@ -1,0 +1,85 @@
+{% extends 'app.html' %}{% load static %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="stack dashboard">
+  <section class="welcome">
+    <div class="today">{% icon 'calendar-days' 16 %} {{ today|date:'l, j F Y' }}</div>
+    <h2>Selamat datang, {{ first_name }}!</h2>
+    {% if user.is_admin %}<p>Berikut ringkasan akademik CLC SMPT Nabawan.</p>
+    {% elif user.is_teacher %}<p>{{ user.display_name }} · Guru CLC SMPT Nabawan</p>
+    {% else %}<p>{{ user.display_name }} · NIS {{ user.student.nis }}{% if member %} · Kelas {{ member.classroom.name }}{% endif %}</p>{% endif %}
+  </section>
+  {% if not period %}<div class="alert">{% icon 'info' 18 %}
+    {% if user.is_admin %}<span>Mulai dengan membuat tahun ajaran dan semester. <a href="/data/tahun-ajaran/" class="link">Buka pengaturan periode {% icon 'arrow-right' 15 %}</a></span>
+    {% else %}Belum ada periode akademik yang terhubung dengan akun ini. Hubungi administrator sekolah.{% endif %}</div>{% endif %}
+  <section class="metrics" aria-label="Ringkasan akademik">
+    {% for item in metrics %}<a class="metric card {{ item.color }}" href="{{ item.url }}">
+      <span class="icon-tile">{% icon item.icon 25 %}</span>
+      <span class="metric-info"><span>{{ item.label }}</span><strong>{{ item.value }}</strong></span>
+      {% icon 'chevron-right' 18 %}
+    </a>{% endfor %}
+  </section>
+  <div class="dashboard-row">
+    <section class="card chart-card padded">
+      <div class="section-head">
+        <h2>Statistik Presensi</h2>
+        <form method="get" class="select-small"><label class="sr-only" for="days">Rentang statistik</label>
+          <select name="days" id="days" data-auto>
+            <option value="7" {% if days == 7 %}selected{% endif %}>7 hari belajar</option>
+            <option value="14" {% if days == 14 %}selected{% endif %}>14 hari belajar</option>
+            <option value="30" {% if days == 30 %}selected{% endif %}>30 hari belajar</option>
+          </select>{% icon 'chevron-down' 14 %}
+          <noscript><button class="btn" type="submit">Terapkan</button></noscript>
+        </form>
+      </div>
+      {% if chart %}
+        <div class="rate"><strong>{{ chart.percent|floatformat:1 }}%</strong> <span>Tingkat kehadiran</span></div>
+        <figure class="chart" aria-label="Persentase kehadiran per hari pembelajaran">
+          <div class="chart-scale" aria-hidden="true">{% for y in chart.labels %}<div><span>{{ y }}%</span></div>{% endfor %}</div>
+          <svg viewBox="0 0 560 150" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#3b82f6" stop-opacity=".21"/><stop offset="1" stop-color="#3b82f6" stop-opacity=".015"/></linearGradient></defs>
+            {% if chart.points|length > 1 %}<path d="{{ chart.path }} L560,150 H0Z" fill="url(#area)"/>
+            <path d="{{ chart.path }}" stroke="#2563eb" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>{% endif %}
+            {% for x,y,date,pct in chart.points %}<g stroke-linecap="round"><title>{{ date|date:'j M' }}: {{ pct|floatformat:1 }}%</title><path d="M{{ x }} {{ y }}h0" stroke="#2563eb" stroke-width="11" vector-effect="non-scaling-stroke"/><path d="M{{ x }} {{ y }}h0" stroke="white" stroke-width="6" vector-effect="non-scaling-stroke"/></g>{% endfor %}
+          </svg>
+          <div class="chart-ticks" aria-hidden="true">{% for tick in chart.ticks %}<span>{{ tick|date:'j M' }}</span>{% endfor %}</div>
+          <figcaption class="sr-only">{% for x,y,date,pct in chart.points %}{{ date|date:'j F Y' }}: {{ pct|floatformat:1 }}%. {% endfor %}</figcaption>
+        </figure>
+        <div class="chart-legend">{% for code, label, total in chart.counts %}<span><i class="status-{{ code }}"></i>{{ label }} <b>{{ total|floatformat:'0g' }}</b></span>{% endfor %}</div>
+      {% else %}{% include 'components/empty.html' with symbol='chart-column' heading='Belum ada presensi' detail='Grafik akan muncul setelah presensi pertama disimpan.' %}{% endif %}
+    </section>
+    <section class="card padded schedule-card">
+      <div class="section-head"><h2>Jadwal Terdekat</h2><a href="/jadwal/" class="link">Lihat semua {% icon 'arrow-right' 15 %}</a></div>
+      {% if upcoming %}<div class="schedule-date">{% icon 'calendar-days' 16 %} {{ upcoming_date|date:'l, j F Y' }}</div>
+        <ul class="lessons">
+          {% for item in upcoming %}<li class="{% cycle 'blue' 'teal' 'violet' 'amber' %}">
+            <div class="time"><strong>{{ item.start|time:'H:i' }}</strong><span>{{ item.end|time:'H:i' }}</span></div>
+            <div class="lesson"><strong>{{ item.course.subject.name }}</strong><span>{% if not user.is_student %}Kelas {{ item.course.classroom.name }}{% endif %}{% if user.is_admin %} · {% endif %}{% if not user.is_teacher %}{{ item.course.teacher.name }}{% endif %}</span></div>
+          </li>{% endfor %}
+        </ul>
+      {% else %}{% include 'components/empty.html' with symbol='calendar-clock' heading='Tidak ada jadwal terdekat' detail='Belum ada sesi berikutnya dalam periode ini.' %}{% endif %}
+    </section>
+  </div>
+  {% if user.is_admin %}
+    <section class="card padded">
+      <h2>Aktivitas Terbaru</h2>
+      <ul class="feed">{% for item in activity %}<li>
+        <span class="avatar">{{ item.actor.display_name|default:'Pengguna'|initials }}</span><div><b>{{ item.summary }}</b><span>{{ item.actor.display_name|default:'Akun dihapus' }}</span></div><time>{{ item.created_at|date:'d M Y · H:i' }}</time>
+      </li>{% empty %}<li class="muted">Aktivitas akademik akan ditampilkan di sini.</li>{% endfor %}</ul>
+    </section>
+  {% elif user.is_teacher %}
+    <section class="card padded stack">
+      <div class="section-head"><h2>Tugas Hari Ini</h2><a href="/kelas-saya/" class="link">Kelas Saya {% icon 'arrow-right' 15 %}</a></div>
+      {% for item in pending %}<div class="section-head"><div><strong>Presensi {{ item.course }}</strong><div class="muted">{{ item.start|time:'H:i' }}–{{ item.end|time:'H:i' }}</div></div><a class="btn" href="/presensi/{{ item.pk }}/?tanggal={{ today|date:'Y-m-d' }}">Isi presensi</a></div>
+      {% empty %}<p class="muted">Tidak ada presensi yang tertunda hari ini.</p>{% endfor %}
+      <div class="inline class-chips">{% for room in classes %}<a class="btn compact" href="/jadwal/?kelas={{ room.pk }}">{{ room.name }}</a>{% endfor %}</div>
+    </section>
+  {% else %}
+    <section class="card padded">
+      <div class="section-head"><h2>Hasil Belajar</h2><a href="/rapor/" class="link">Lihat rapor {% icon 'arrow-right' 15 %}</a></div>
+      <p class="description muted">{{ complete_grades }} mata pelajaran dengan nilai akhir.</p>
+      <ul class="feed">{% for g in latest_grades %}<li><div><b>{{ g.course.subject.name }}</b><span>{{ g.course.teacher.name }}</span></div><strong class="end">{{ g.result.0|score }}</strong></li>{% empty %}<li class="muted">Belum ada nilai pada semester ini.</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

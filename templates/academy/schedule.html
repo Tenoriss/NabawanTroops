@@ -1,0 +1,33 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  <div class="section-head page-head">
+    <div><h2>{% if user.is_teacher %}Jadwal Mengajar{% else %}Jadwal Mingguan{% endif %}</h2><p class="description muted">{{ period|default:'Belum ada periode' }}</p></div>
+    {% if user.is_admin and period %}<a class="btn primary" href="{% url 'schedule-new' %}">{% icon 'plus' 18 %} Tambah Jadwal</a>{% endif %}
+  </div>
+  <section class="card list-card" aria-label="Jadwal">
+    {% include 'components/filters.html' %}
+    {% if page %}
+      <div class="table-wrap"><table class="data-table responsive">
+        <thead><tr><th>Hari</th><th>Jam</th><th>Mata Pelajaran</th><th>Kelas</th><th>Guru</th>{% if not user.is_student %}<th class="right">Aksi</th>{% endif %}</tr></thead>
+        <tbody>{% for obj in page %}
+          <tr>
+            <td class="primary-cell"><span class="day-tag">{{ obj.get_day_display }}</span></td>
+            <td data-label="Jam" class="nowrap">{{ obj.start|time:'H:i' }} – {{ obj.end|time:'H:i' }}</td>
+            <td data-label="Mata Pelajaran"><b>{{ obj.course.subject.name }}</b></td>
+            <td data-label="Kelas">{{ obj.course.classroom.name }}</td><td data-label="Guru">{{ obj.course.teacher.name }}</td>
+            {% if user.is_admin %}<td class="row-actions right" data-label="Aksi"><div class="inline">
+              <a class="icon-button" href="{% url 'schedule-edit' obj.pk %}" aria-label="Ubah {{ obj }}" title="Ubah">{% icon 'pencil' 16 %}</a>
+              <button type="button" class="icon-button remove" aria-label="Hapus {{ obj }}" title="Hapus" data-dialog="confirm-delete" data-action="{% url 'schedule-delete' obj.pk %}" data-name="{{ obj }}">{% icon 'trash-2' 17 %}</button>
+            </div></td>
+            {% elif user.is_teacher %}<td class="right" data-label="Aksi"><a class="link" href="/presensi/{{ obj.pk }}/">Presensi {% icon 'arrow-right' 15 %}</a></td>{% endif %}
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% include 'components/pagination.html' %}
+    {% elif not period and user.is_admin %}{% include 'components/empty.html' with symbol='calendar-days' heading='Belum ada semester' action='/data/semester/' action_text='Kelola semester' %}
+    {% else %}{% include 'components/empty.html' with symbol='calendar-days' heading='Tidak ada jadwal' detail='Periksa periode atau pilihan filter jadwal.' %}{% endif %}
+  </section>
+</div>
+{% if user.is_admin %}{% include 'components/delete_dialog.html' with label='jadwal' %}{% endif %}
+{% endblock %}

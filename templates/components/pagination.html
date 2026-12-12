@@ -1,0 +1,14 @@
+{% if page %}
+<nav class="pagination" aria-label="Halaman data">
+  <span>{{ page.start_index }}–{{ page.end_index }} dari {{ page.paginator.count }} data</span>
+  {% if page.has_other_pages %}<div class="pages">
+    {% if page.has_previous %}<a href="{% query page=page.previous_page_number %}" aria-label="Sebelumnya">{% icon 'chevron-left' 16 %}</a>{% endif %}
+    {% for n in page.ranges %}
+      {% if n == page.paginator.ELLIPSIS %}<span class="dots">…</span>
+      {% elif n == page.number %}<span class="current" aria-current="page">{{ n }}</span>
+      {% else %}<a href="{% query page=n %}" aria-label="Halaman {{ n }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<a href="{% query page=page.next_page_number %}" aria-label="Selanjutnya">{% icon 'chevron-right' 16 %}</a>{% endif %}
+  </div>{% endif %}
+</nav>
+{% endif %}

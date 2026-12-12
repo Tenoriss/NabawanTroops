@@ -1,0 +1,44 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="two-col profile-grid">
+  <section class="card padded stack">
+    <div class="profile-heading"><span class="avatar large">{{ user.display_name|initials }}</span><div><h2 class="break">{{ user.display_name }}</h2><p class="muted">{{ user.get_role_display }}</p></div></div>
+    <dl class="facts">
+      <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
+      {% if not user.is_admin %}<div><dt>Email akun</dt><dd>{{ user.email|default:'—' }}</dd></div>{% endif %}
+      {% if user.is_student %}
+        <div><dt>NIS</dt><dd>{{ user.student.nis }}</dd></div>
+        <div><dt>Kelas</dt><dd>{{ member.classroom.name|default:'—' }}</dd></div>
+        <div><dt>Wali kelas</dt><dd>{{ member.classroom.homeroom.name|default:'—' }}</dd></div>
+        <div><dt>Tahun ajaran</dt><dd>{{ member.year|default:'—' }}</dd></div>
+        <div><dt>Jenis kelamin</dt><dd>{{ user.student.get_gender_display|default:'—' }}</dd></div>
+        <div><dt>Tanggal lahir</dt><dd>{{ user.student.birth_date|date:'d F Y'|default:'—' }}</dd></div>
+        <div><dt>Alamat</dt><dd>{{ user.student.address|default:'—' }}</dd></div>
+      {% elif user.is_teacher %}
+        <div><dt>NIP / ID Guru</dt><dd>{{ user.teacher.code|default:'—' }}</dd></div>
+        <div><dt>Jenis kelamin</dt><dd>{{ user.teacher.get_gender_display|default:'—' }}</dd></div>
+        <div><dt>No. kontak</dt><dd>{{ user.teacher.phone|default:'—' }}</dd></div>
+        <div><dt>Alamat</dt><dd>{{ user.teacher.address|default:'—' }}</dd></div>
+      {% endif %}
+    </dl>
+    {% if details %}<form method="post" data-loading class="stack">{% csrf_token %}<input type="hidden" name="action" value="details">
+      {% include 'components/fields.html' with form=details %}
+      <div class="actions"><button class="btn primary" type="submit">Simpan profil</button></div>
+    </form>{% endif %}
+  </section>
+  {% if user.has_usable_password %}
+  <form method="post" class="card padded stack" data-loading>{% csrf_token %}<input type="hidden" name="action" value="password">
+    <div><h2>Ubah kata sandi</h2><p class="muted description">Gunakan minimal 10 karakter yang sulit ditebak.</p></div>
+    {% include 'components/fields.html' with form=password_form %}
+    <div class="actions"><button class="btn primary" type="submit">Ubah kata sandi</button></div>
+  </form>
+  {% else %}
+  <section class="card padded stack">
+    <h2>Keamanan akun</h2>
+    {% if demo and user.demo_access %}
+    <p class="muted">Akun akses cepat demo tidak memakai kata sandi. Untuk mencoba penggantian kata sandi, gunakan akun uji yang dibuat melalui menu Akun Pengguna.</p>
+    {% else %}<p class="muted">Hubungi administrator untuk menetapkan kata sandi awal.</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

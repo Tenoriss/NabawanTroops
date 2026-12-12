@@ -1,0 +1,38 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  <div><a class="link back" href="{% url 'choose-session' %}">{% icon 'arrow-left' 16 %} Pilih jadwal lain</a></div>
+  <section class="card padded section-head entry-meta">
+    <div><h2>{{ schedule.course }}</h2>
+      <p class="muted description">{{ schedule.course.teacher.name }} · {{ period }}</p>
+      <p class="description inline">{% icon 'clock' 15 %} {{ schedule.get_day_display }}, {{ schedule.start|time:'H:i' }} – {{ schedule.end|time:'H:i' }}</p>
+    </div>
+    <form method="get" class="change-date">
+      <div class="field"><label for="when">Tanggal presensi</label>
+        <input type="date" name="tanggal" id="when" value="{{ when|date:'Y-m-d' }}" min="{{ period.start|date:'Y-m-d' }}" max="{{ limit|date:'Y-m-d' }}" required>
+      </div><button class="btn" type="submit">Tampilkan</button>
+    </form>
+  </section>
+  {% if date_error %}<div class="alert error" role="alert">{% icon 'circle-alert' 18 %}{{ date_error }}</div>
+  {% elif rows %}
+    {% if entry_error %}<div class="alert error" role="alert">{% icon 'circle-alert' 18 %}<span>{{ entry_error }} <a class="link" href="{{ request.get_full_path }}">Muat ulang</a></span></div>{% endif %}
+    <form class="stack" method="post" action="?tanggal={{ when|date:'Y-m-d' }}" data-loading>
+      {% csrf_token %}<input type="hidden" name="version" value="{{ version }}">
+      <section class="card">
+        <div class="section-head register-head"><div><h2>Presensi Siswa</h2><p class="description muted">{{ when|date:'l, j F Y' }} · {{ rows|length }} siswa</p></div>
+          <button class="btn compact" type="button" data-all-present>{% icon 'check-check' 17 %} Semua hadir</button>
+        </div>
+        {% for member, current in rows %}
+        <div class="register-row">
+          {% include 'components/person.html' with name=member.student.name note=member.student.nis %}
+          <fieldset class="status-options"><legend class="sr-only">Kehadiran {{ member.student.name }}</legend>
+            {% for code, label in states %}<label class="status-{{ code }}"><input type="radio" class="sr-only" name="s_{{ member.pk }}" value="{{ code }}" {% if code == current %}checked{% endif %} required><span>{{ label }}</span></label>{% endfor %}
+          </fieldset>
+        </div>
+        {% endfor %}
+      </section>
+      <div class="card save-bar"><span class="muted"><b data-complete></b> dari {{ rows|length }} terisi</span><button type="submit" class="btn primary">{% icon 'save' 17 %} Simpan Presensi</button></div>
+    </form>
+  {% else %}<div class="card">{% include 'components/empty.html' with symbol='users-round' heading='Belum ada siswa' detail='Belum ada siswa aktif pada kelas ini.' %}</div>{% endif %}
+</div>
+{% endblock %}

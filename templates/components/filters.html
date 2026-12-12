@@ -1,0 +1,17 @@
+<form class="filters" method="get" role="search">
+  {% if table.prompt %}
+    <div class="input-icon search-field">{% icon 'search' 17 %}<label for="search" class="sr-only">Cari</label><input id="search" type="search" name="q" value="{{ table.term }}" placeholder="{{ table.prompt }}" maxlength="100"></div>
+  {% endif %}
+  {% for item in table.controls %}
+    <div class="select-small filter-select">
+      <label for="filter-{{ item.key }}" class="sr-only">{{ item.label }}</label>
+      <select id="filter-{{ item.key }}" name="{{ item.key }}" data-auto>
+        {% if item.key != 'tahun' or not item.choices %}<option value="">{{ item.label }}</option>{% endif %}
+        {% for value,label in item.choices %}<option value="{{ value }}" {% if value == item.selected %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>{% icon 'chevron-down' 15 %}
+    </div>
+  {% endfor %}
+  {% if show_date %}<div class="date-filter"><label for="date-filter" class="sr-only">Filter tanggal</label><input data-auto id="date-filter" name="tanggal" type="date" value="{{ date_filter|date:'Y-m-d' }}" min="{{ period.start|date:'Y-m-d' }}" max="{{ period.end|date:'Y-m-d' }}"></div>{% endif %}
+  <button type="submit" class="btn filter-action">{% icon 'list-filter' 17 %} Terapkan</button>
+  {% if request.GET %}<a class="btn reset" href="{{ request.path }}" aria-label="Reset pencarian dan filter" title="Reset pencarian dan filter">{% icon 'rotate-ccw' 16 %}</a>{% endif %}
+</form>

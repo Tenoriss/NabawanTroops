@@ -1,0 +1,15 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="editor stack">
+  <div><a href="{{ cancel }}" class="link back">{% icon 'arrow-left' 16 %} Kembali ke {{ title }}</a></div>
+  <form method="post" class="card padded stack" data-loading>
+    {% csrf_token %}
+    <div class="profile-heading"><div class="icon-tile blue">{% icon symbol 23 %}</div>
+      <div><h2>{{ heading }}</h2><p class="muted description">{% if show_period %}{{ period }} · {% endif %}Kolom bertanda <span class="required">*</span> wajib diisi.</p></div>
+    </div>
+    {% if module == 'pengguna' and form.instance.demo_access %}<div class="alert">{% icon 'info' 18 %}Peran dan tautan identitas akun akses cepat demo tidak dapat diubah.</div>{% endif %}
+    <div class="form-grid">{% include 'components/fields.html' %}</div>
+    <div class="actions form-footer"><a class="btn" href="{{ cancel }}">Batal</a><button class="btn primary" type="submit">{% icon 'save' 17 %} Simpan</button></div>
+  </form>
+</div>
+{% endblock %}

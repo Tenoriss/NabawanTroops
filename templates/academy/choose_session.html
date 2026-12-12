@@ -1,0 +1,19 @@
+{% extends 'app.html' %}
+{% block content %}
+<div class="stack">
+  <div><a class="link back" href="{% url 'attendance' %}">{% icon 'arrow-left' 16 %} Riwayat Presensi</a></div>
+  <div class="page-head"><h2>Pilih Jadwal Presensi</h2><p class="muted description">{{ period|default:'Belum ada periode' }} · Tanggal pertemuan dipilih pada langkah berikutnya.</p></div>
+  <section class="card list-card">
+    {% include 'components/filters.html' %}
+    {% if page %}<div class="table-wrap"><table class="data-table responsive">
+      <thead><tr><th>Mata Pelajaran</th><th>Kelas</th><th>Hari</th><th>Jam</th><th class="right">Aksi</th></tr></thead>
+      <tbody>{% for obj in page %}
+        <tr><td class="primary-cell"><div><b>{{ obj.course.subject.name }}</b><small>{{ obj.course.teacher.name }}</small></div></td><td data-label="Kelas">{{ obj.course.classroom.name }}</td>
+        <td data-label="Hari">{{ obj.get_day_display }}</td><td data-label="Jam">{{ obj.start|time:'H:i' }} – {{ obj.end|time:'H:i' }}</td>
+        <td class="right" data-label="Aksi"><a class="btn compact" href="{% url 'take-attendance' obj.pk %}">Pilih {% icon 'arrow-right' 15 %}</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>{% include 'components/pagination.html' %}
+    {% else %}{% include 'components/empty.html' with symbol='calendar-days' heading='Tidak ada jadwal' detail='Periksa pilihan filter atau hubungi administrator untuk mengatur jadwal.' %}{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+<dialog id="confirm-delete" aria-labelledby="delete-title">
+  <div class="dialog-head"><h2 id="delete-title">Hapus {{ label|lower }}?</h2><button type="button" class="icon-button" data-close aria-label="Tutup">{% icon 'x' %}</button></div>
+  <p>Anda akan menghapus <strong class="break" data-object></strong>. Tindakan ini tidak dapat dibatalkan.</p>
+  <form method="post" class="actions" data-loading>{% csrf_token %}
+    <button type="button" class="btn" data-close>Batal</button>
+    <button type="submit" class="btn danger">{% icon 'trash-2' 16 %} Ya, hapus</button>
+  </form>
+</dialog>

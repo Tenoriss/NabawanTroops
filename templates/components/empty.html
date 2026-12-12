@@ -1,0 +1,6 @@
+<div class="empty">
+  <span class="icon-tile blue">{% icon symbol|default:'inbox' 25 %}</span>
+  <h3>{{ heading|default:'Belum ada data' }}</h3>
+  {% if detail %}<p>{{ detail }}</p>{% endif %}
+  {% if action %}<a href="{{ action }}" class="link">{{ action_text }} {% icon 'arrow-right' 15 %}</a>{% endif %}
+</div>
